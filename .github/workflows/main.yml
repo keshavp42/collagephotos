@@ -1,0 +1,31 @@
+name: Build Windows Executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install PySide6 Pillow pyinstaller pyinstaller-hooks-contrib
+
+      - name: Build standalone EXE
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --collect-all PySide6 --name "PhotoCollageBuilder" collage_win11.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoCollageBuilder-win11
+          path: dist/PhotoCollageBuilder.exe
